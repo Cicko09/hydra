@@ -1,0 +1,12 @@
+[package]
+name = "hydra-steam"
+description = "Steam folder, stplug-in luas, unlocker status and restart (the desktop fork's steam-lua layer)"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+hydra-steam-lua = { path = "../hydra-steam-lua" }
+serde = { workspace = true }
+serde_json = { workspace = true }
