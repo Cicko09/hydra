@@ -1,21 +1,23 @@
 //! A local stand-in for the Hydra API, backed by the hizclone feeds.
 //!
 //! Point `MAIN_VITE_API_URL` at it (`http://127.0.0.1:8918`) and the catalogue
-//! page draws the feed games instead of the hosted catalogue:
+//! draws the feed games instead of the hosted catalogue:
 //!
 //! ```sh
-//! cargo run -p hydra-feeds-server
+//! HIZ_FEEDS_URL=... HIZ_FEEDS_TOKEN=... cargo run -p hydra-feeds-server
 //! ```
 //!
-//! Only the read-only catalogue and game routes are served; anything else
-//! answers `{}` so an account call fails the way it does when signed out. This
-//! is the seam for the first port slice, not a replacement for the API crate.
+//! On start it syncs the published feeds (when `HIZ_FEEDS_URL` is set) and reads
+//! them from `~/feeds`. Only the read-only catalogue and game routes are served;
+//! anything else answers `{}` so an account call fails the way it does when
+//! signed out.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use hydra_feeds::{Game, edge, load, object_id, search};
+use hydra_feeds::artwork::{AppIdCache, capsule_url};
+use hydra_feeds::{Game, edge_with_appid, load, object_id, search, sync};
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Response, Server};
 
@@ -29,6 +31,8 @@ struct Catalogue {
     games: Vec<Game>,
     /// `objectId` -> index in `games`, so `/games/feed/<id>` is a lookup.
     by_id: HashMap<String, usize>,
+    /// Feed title -> Steam appid, so a card has a cover.
+    appids: AppIdCache,
 }
 
 impl Catalogue {
@@ -55,6 +59,24 @@ impl Catalogue {
     fn game(&self, id: &str) -> Option<&Game> {
         self.by_id.get(id).and_then(|index| self.games.get(*index))
     }
+
+    /// The edges for a page of indices, with Steam covers for the titles that
+    /// resolve (cached, so only the first view of a page pays for it).
+    fn edges(&mut self, indices: &[usize]) -> Vec<Value> {
+        let titles: Vec<String> = indices
+            .iter()
+            .map(|index| self.games[*index].title.clone())
+            .collect();
+        let appids = self.appids.appids(&titles);
+        indices
+            .iter()
+            .map(|index| {
+                let game = &self.games[*index];
+                let appid = appids.get(&game.title).copied().flatten();
+                edge_with_appid(game, appid)
+            })
+            .collect()
+    }
 }
 
 fn json_header() -> Header {
@@ -62,11 +84,25 @@ fn json_header() -> Header {
 }
 
 fn main() {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    let dir = hydra_feeds::default_dir();
+    if let Ok(url) = std::env::var("HIZ_FEEDS_URL") {
+        let token = std::env::var("HIZ_FEEDS_TOKEN").ok();
+        match sync::sync(&url, token.as_deref(), &dir) {
+            Ok(report) => eprintln!(
+                "[feeds] synced: {} downloaded, {} unchanged, {} removed",
+                report.downloaded, report.skipped, report.removed
+            ),
+            Err(error) => eprintln!("[feeds] sync failed, using the local copy: {error}"),
+        }
+    }
+
     let state = Arc::new(Mutex::new(Catalogue {
         loaded_at: None,
-        dir: hydra_feeds::default_dir(),
+        dir,
         games: Vec::new(),
         by_id: HashMap::new(),
+        appids: AppIdCache::open(hydra_feeds::artwork::cache_path()),
     }));
     let server = Server::http(ADDRESS).expect("bind the feeds server");
     eprintln!("[feeds] listening on http://{ADDRESS}");
@@ -83,8 +119,7 @@ fn main() {
 
         let mut catalogue = state.lock().unwrap();
         catalogue.refresh();
-
-        let answer = route(&catalogue, request.method(), &path, &query, &body);
+        let answer = route(&mut catalogue, request.method(), &path, &query, &body);
         let _ = request.respond(Response::from_string(answer).with_header(json_header()));
     }
 }
@@ -111,7 +146,7 @@ fn take_skip(query: &HashMap<String, String>) -> (usize, usize) {
 }
 
 fn route(
-    catalogue: &Catalogue,
+    catalogue: &mut Catalogue,
     method: &Method,
     path: &str,
     query: &HashMap<String, String>,
@@ -122,25 +157,14 @@ fn route(
         // The Home rails: a plain array, `take`/`skip` in the query.
         (&Method::Get, "/catalogue/hot") => {
             let (take, skip) = take_skip(query);
-            Value::Array(
-                catalogue
-                    .games
-                    .iter()
-                    .skip(skip)
-                    .take(take)
-                    .map(edge)
-                    .collect(),
-            )
-            .to_string()
+            let indices: Vec<usize> = (skip..catalogue.games.len()).take(take).collect();
+            Value::Array(catalogue.edges(&indices)).to_string()
         }
         (&Method::Get, "/catalogue/weekly") | (&Method::Get, "/catalogue/achievements") => {
             "[]".to_string()
         }
         // Feed games have no Steam list (trending, top sellers, ...).
         (&Method::Get, p) if p.starts_with("/catalogue/steam/") => "[]".to_string(),
-        (&Method::Get, "/catalogue/steam/genres") | (&Method::Get, "/catalogue/steam/tags") => {
-            "[]".to_string()
-        }
         (&Method::Get, p) if p.starts_with("/catalogue/filters") => "{}".to_string(),
         (&Method::Get, "/version") => json!({ "version": "feeds" }).to_string(),
         (&Method::Get, p) => {
@@ -149,14 +173,8 @@ fn route(
                 "{}".to_string()
             } else if let Some(id) = rest.strip_suffix("/download-sources") {
                 download_sources(catalogue, id)
-            } else if let Some(id) = rest.strip_suffix("/stats") {
-                match catalogue.game(id) {
-                    Some(game) => json!({ "objectId": id, "title": game.title }).to_string(),
-                    None => "{}".to_string(),
-                }
             } else if rest.contains('/') {
-                // /assets, /achievements, /protondb, ... : nothing to say yet.
-                "{}".to_string()
+                artwork(catalogue, rest)
             } else {
                 game_details(catalogue, rest)
             }
@@ -172,7 +190,7 @@ fn read_body(request: &mut tiny_http::Request) -> String {
     body
 }
 
-fn catalogue_search(catalogue: &Catalogue, body: &str) -> String {
+fn catalogue_search(catalogue: &mut Catalogue, body: &str) -> String {
     let request: Value = serde_json::from_str(body).unwrap_or_default();
     let query = request
         .get("title")
@@ -184,16 +202,14 @@ fn catalogue_search(catalogue: &Catalogue, body: &str) -> String {
         .unwrap_or(DEFAULT_TAKE as u64) as usize;
     let skip = request.get("skip").and_then(Value::as_u64).unwrap_or(0) as usize;
 
-    let matches = search(&catalogue.games, query);
-    let count = matches.len();
-    let edges: Vec<Value> = matches
+    let matches: Vec<usize> = search(&catalogue.games, query)
         .into_iter()
-        .skip(skip)
-        .take(take)
-        .map(edge)
+        .map(|game| catalogue.by_id[&object_id(&game.key)])
         .collect();
+    let count = matches.len();
+    let page: Vec<usize> = matches.into_iter().skip(skip).take(take).collect();
 
-    json!({ "count": count, "edges": edges }).to_string()
+    json!({ "count": count, "edges": catalogue.edges(&page) }).to_string()
 }
 
 fn game_details(catalogue: &Catalogue, id: &str) -> String {
@@ -206,11 +222,33 @@ fn game_details(catalogue: &Catalogue, id: &str) -> String {
         "shop": "feed",
         "objectId": id,
         "title": game.title,
-        "description": format!("{} — {size} from {sources}", game.title),
+        "description": format!("{size} from {sources}"),
         "downloadSources": game.sources,
-        "assets": {},
     })
     .to_string()
+}
+
+/// `GET /games/feed/<id>/assets` and friends. Artwork is the app's own Steam
+/// URLs; the rest (`achievements`, `protondb`, ...) has nothing to say yet.
+fn artwork(catalogue: &Catalogue, rest: &str) -> String {
+    let Some((id, kind)) = rest.split_once('/') else {
+        return "{}".to_string();
+    };
+    if kind != "assets" {
+        return "{}".to_string();
+    }
+    let Some(game) = catalogue.game(id) else {
+        return "{}".to_string();
+    };
+    let appid = AppIdCache::open(hydra_feeds::artwork::cache_path()).appid(&game.title);
+    match appid {
+        Some(appid) => json!({
+            "coverImageUrl": capsule_url(appid),
+            "libraryImageUrl": capsule_url(appid),
+        })
+        .to_string(),
+        None => "{}".to_string(),
+    }
 }
 
 /// `GET /games/feed/<id>/download-sources`: one row per source that carries the

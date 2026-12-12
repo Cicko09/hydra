@@ -15,6 +15,10 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+pub mod artwork;
+pub mod name;
+pub mod sync;
+
 /// One feed file (`fitgirlrepacks.json`, `steamrip.json`, ...).
 #[derive(Debug, Clone, Deserialize)]
 pub struct FeedFile {
@@ -187,6 +191,11 @@ pub fn object_id(key: &str) -> String {
 
 /// One catalogue edge, in the shape `pages/catalogue` reads.
 pub fn edge(game: &Game) -> serde_json::Value {
+    edge_with_appid(game, None)
+}
+
+/// The same edge with the Steam artwork the appid unlocks.
+pub fn edge_with_appid(game: &Game, appid: Option<u32>) -> serde_json::Value {
     serde_json::json!({
         "id": format!("feed:{}", object_id(&game.key)),
         "shop": "feed",
@@ -195,7 +204,7 @@ pub fn edge(game: &Game) -> serde_json::Value {
         "platform": "Windows",
         "genres": [],
         "downloadSources": game.sources,
-        "libraryImageUrl": game.cover(),
+        "libraryImageUrl": appid.map(artwork::capsule_url),
         "fileSize": game.file_size(),
         "version": game.version(),
     })
