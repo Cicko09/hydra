@@ -7,6 +7,8 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use gpui::{
+    SharedString,
+    linear_color_stop, linear_gradient,
     BoxShadow, Context, EventEmitter, FontWeight, InteractiveElement, IntoElement, ParentElement,
     Render, RenderImage, StatefulInteractiveElement, Styled, Window, canvas, div, img, prelude::*,
     px, relative,
@@ -533,99 +535,162 @@ impl HomePage {
         .into_any_element()
     }
 
+    /// A card as the desktop fork draws it (`game-card.scss`): 180px tall,
+    /// 4px corners, cover, a bottom-half gradient, the title and the source
+    /// badges. Not the storefront card the new UI ships with.
+    fn feed_card(
+        &self,
+        index: usize,
+        card: &CatalogueCard,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        let route = GameRoute {
+            shop: card.shop.clone(),
+            object_id: card.object_id.clone(),
+            title: card.title.to_string(),
+        };
+        let cover = card.cover.clone();
+        let title = card.title.to_string();
+        let sources = card.sources.clone();
+        let mut badges = div().flex().flex_wrap().gap(px(8.));
+        for source in &sources {
+            badges = badges.child(
+                div()
+                    .px(px(8.))
+                    .py(px(4.))
+                    .rounded(px(6.))
+                    .border_1()
+                    .border_color(gpui::rgba(0xffffff20))
+                    .bg(gpui::rgba(0xffffff1a))
+                    .text_size(px(11.))
+                    .text_color(hex(0xf0f1f7))
+                    .child(SharedString::from(source.to_string())),
+            );
+        }
+        div()
+            .id(("home-feed-card", index))
+            .relative()
+            .w_full()
+            .h(px(180.))
+            .rounded(px(4.))
+            .border_1()
+            .border_color(theme::border())
+            .overflow_hidden()
+            .cursor_pointer()
+            .shadow(vec![
+                BoxShadow::new(px(0.), px(0.), black(1.0)).blur_radius(px(15.)),
+            ])
+            .on_hover(cx.listener(move |page: &mut HomePage, hovered: &bool, _, cx| {
+                if let Some(card) = page.cards.get_mut(index) {
+                    card.hover.set(if *hovered { 1.0 } else { 0.0 }, Instant::now());
+                }
+                cx.notify();
+            }))
+            .on_click(cx.listener(move |_, _, _, cx| {
+                cx.emit(NavEvent::game(route.clone()))
+            }))
+            .child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .child(match cover {
+                        Some(image) => canvas(
+                            |_, _, _| (),
+                            move |bounds, _, window, _| {
+                                let fit = crate::geom::cover_fit(bounds, image_aspect(&image));
+                                let _ = window.paint_image(
+                                    bounds,
+                                    fit,
+                                    Default::default(),
+                                    0.0,
+                                    image.clone(),
+                                    0,
+                                    false,
+                                );
+                            },
+                        )
+                        .absolute()
+                        .inset_0()
+                        .into_any_element(),
+                        None => div().into_any_element(),
+                    }),
+            )
+            // `linear-gradient(0deg, rgba(0,0,0,0.7) 50%, transparent 100%)`
+            .child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .bg(linear_gradient(
+                        0.,
+                        linear_color_stop(black(0.7), 50.),
+                        linear_color_stop(black(0.0), 100.),
+                    )),
+            )
+            .child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .flex()
+                    .flex_col()
+                    .justify_end()
+                    .gap(px(8.))
+                    .p(px(8.))
+                    .px(px(16.))
+                    .child(
+                        div()
+                            .text_size(px(16.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(hex(0xdadbe1))
+                            .child(SharedString::from(title)),
+                    )
+                    .child(badges),
+            )
+            .into_any_element()
+    }
+
     fn header(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
+        // ul.home__buttons-list: our three pills, 6px apart, page padding 24
         let current = self.category;
-        let hot_hovered = self.hot_hovered;
-        let categories = CATEGORIES.iter().enumerate().map(|(index, &category)| {
-            let theme = if category == current {
-                ButtonTheme::Primary
+        let mut row = div().flex().gap(px(6.));
+        for (index, category) in CATEGORIES.iter().enumerate() {
+            let active = *category == current;
+            let mut pill = div()
+                .id(("home-pill", index))
+                .px(px(12.))
+                .py(px(5.))
+                .rounded_full()
+                .border_1()
+                .border_color(if active { hex(0xf0f1f7) } else { theme::border() })
+                .text_size(px(12.))
+                .cursor_pointer()
+                .child(tr(&format!("home.{category}")));
+            pill = if active {
+                pill.bg(hex(0xf0f1f7)).text_color(hex(0x0d0d0d))
             } else {
-                ButtonTheme::Outline
+                pill.text_color(hex(0xd0d1d7))
             };
-            // ul.home__buttons-list > li > button.button--{primary|outline}
-            let mut b =
-                button(("home-category", index), theme).theme_slot(if category == current {
-                    crate::custom_theme::slot::HOME_CATEGORY_ACTIVE
-                } else {
-                    crate::custom_theme::slot::HOME_CATEGORY
-                });
-            if category == "all" {
-                // the flame: static, animated while hovered (30px at -5, -10)
-                let flame = if hot_hovered {
-                    gifs::get("flame-animated", 30.)
-                } else {
-                    gifs::still("images/flame-static.png", 30.)
-                };
-                b = b.child(icon_wrapper().children(
-                    flame.map(|f| img(f).absolute().left(px(-5.)).top(px(-10.)).size(px(30.))),
-                ));
-            }
-            let el = b
-                .label(tr(&format!("home.{category}")))
-                .on_click(cx.listener(move |page: &mut HomePage, _, window, cx| {
-                    if page.category != category {
+            row = row.child(pill.on_click(cx.listener(
+                move |page: &mut HomePage, _, window, cx| {
+                    if page.category != *category {
                         page.load_catalogue(category, window, cx);
                         cx.notify();
                     }
-                }));
-            if category == "all" {
-                el.on_hover(cx.listener(|page: &mut HomePage, hovered: &bool, _, cx| {
-                    page.hot_hovered = *hovered;
-                    cx.notify();
-                }))
-                .into_any_element()
-            } else {
-                el.into_any_element()
-            }
-        });
-
-        // the page's padding around section.home__header, which a theme may
-        // turn into a floating bar (a negative margin over the hero)
-        let slot = crate::custom_theme::slot::HOME_HEADER;
-        // section.home__header: 24px padding, or the theme's padding and
-        // margins
+                },
+            )));
+        }
+        // section.home__header: filters on the left, padding 24 all round
         div()
-            .relative()
             .flex()
             .items_center()
             .justify_between()
             .gap(px(8.))
             .p(px(24.))
-            .map(|d| crate::custom_theme::apply::surface(d, slot, 0.))
-            .map(|d| {
-                crate::custom_theme::apply::boxed(
-                    d,
-                    slot,
-                    crate::custom_theme::apply::BoxProps::ROW,
-                )
-            })
-            // ul.home__buttons-list (a theme's `width: 100%; justify-content:
-            // center` centers the categories)
-            .child({
-                let list = crate::custom_theme::slot::HOME_BUTTONS_LIST;
-                div()
-                    .flex()
-                    .gap(px(8.))
-                    .map(|d| crate::custom_theme::apply::flex_layout(d, list))
-                    .map(|d| {
-                        crate::custom_theme::apply::boxed(
-                            d,
-                            list,
-                            crate::custom_theme::apply::BoxProps {
-                                width: true,
-                                ..crate::custom_theme::apply::BoxProps::ROW
-                            },
-                        )
-                    })
-                    .children(categories)
-            })
+            .child(row)
             .into_any_element()
     }
 
     fn title(&self) -> gpui::AnyElement {
-        let flame = (self.category == "hot")
-            .then(|| gifs::get("flame-animated", 32.))
-            .flatten();
+        let flame = gifs::get("flame-animated", 32.);
         div()
             .flex()
             .items_center()
@@ -697,40 +762,7 @@ impl HomePage {
                 .iter()
                 .enumerate()
                 .map(|(i, card)| {
-                    let route = GameRoute {
-                        shop: card.shop.clone(),
-                        object_id: card.object_id.clone(),
-                        title: card.title.to_string(),
-                    };
-                    game_card(("home-card", i), card, now, no_downloads.clone())
-                        .on_hover(
-                            cx.listener(move |page: &mut HomePage, hovered: &bool, _, cx| {
-                                if let Some(card) = page.cards.get_mut(i) {
-                                    card.hover
-                                        .set(if *hovered { 1.0 } else { 0.0 }, Instant::now());
-                                    crate::game::prefetch::hovered(
-                                        &card.shop,
-                                        &card.object_id,
-                                        *hovered,
-                                    );
-                                }
-                                if *hovered {
-                                    page.load_stats(i, cx);
-                                }
-                                cx.notify();
-                            }),
-                        )
-                        .on_click(cx.listener(move |_, _, _, cx| {
-                            cx.emit(NavEvent::game(route.clone()));
-                        }))
-                        // a theme's .game-card animation (entrances)
-                        .map(|d| {
-                            crate::custom_theme::apply::animate(
-                                d,
-                                crate::custom_theme::slot::GAME_CARD,
-                                ("theme-anim-card", i),
-                            )
-                        })
+                    self.feed_card(i, card, cx)
                 })
                 .collect()
         };
