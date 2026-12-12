@@ -59,7 +59,11 @@
     "hot": "Eng mashhur",
     "start_typing": "Yozishni boshlayapman ...",
     "weekly": "📅 Haftaning eng yaxshi o'yinlari",
-    "achievements": "🏆 Yutuqlar bilan o'yinlar"
+    "achievements": "🏆 Yutuqlar bilan o'yinlar",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

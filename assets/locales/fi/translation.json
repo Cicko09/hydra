@@ -59,7 +59,11 @@
     "start_typing": "Aloitan kirjoittamisen...",
     "hot": "Suosittua nyt",
     "weekly": "📅 Viikon parhaat pelit",
-    "achievements": "🏆 Pelit saavutuksilla"
+    "achievements": "🏆 Pelit saavutuksilla",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalogi",

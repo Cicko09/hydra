@@ -68,7 +68,11 @@
     "start_typing": "Mulai mengetik untuk mencari...",
     "hot": "Sedang populer",
     "weekly": "📅 Game terpopuler minggu ini",
-    "achievements": "🏆 Game yang perlu ditaklukkan"
+    "achievements": "🏆 Game yang perlu ditaklukkan",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

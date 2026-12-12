@@ -59,7 +59,11 @@
     "start_typing": "Börja skriva för att söka...",
     "hot": "Hetast just nu",
     "weekly": "📅 Veckans topplista",
-    "achievements": "🏆 Spel att klara av"
+    "achievements": "🏆 Spel att klara av",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

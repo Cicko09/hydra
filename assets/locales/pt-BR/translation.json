@@ -73,7 +73,11 @@
     "no_results": "Nenhum resultado encontrado",
     "start_typing": "Comece a digitar para pesquisar…",
     "see_all_in_catalogue": "Ver tudo no Catálogo",
-    "view_game": "Ver jogo"
+    "view_game": "Ver jogo",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "leaderboards": "Rankings",

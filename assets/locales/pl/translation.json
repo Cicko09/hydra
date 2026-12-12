@@ -71,7 +71,11 @@
     "start_typing": "Zacznij pisać, aby wyszukać...",
     "hot": "Popularne teraz",
     "weekly": "📅 Najlepsze gry tygodnia",
-    "achievements": "🏆 Gry do przejścia"
+    "achievements": "🏆 Gry do przejścia",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

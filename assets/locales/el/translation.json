@@ -69,7 +69,11 @@
     "start_typing": "Ξεκινήστε να πληκτρολογείτε για αναζήτηση...",
     "hot": "Τρέχοντα θέματα",
     "weekly": "📅 Τα κορυφαία παιχνίδια της εβδομάδας",
-    "achievements": "🏆 Παιχνίδια για ολοκλήρωση"
+    "achievements": "🏆 Παιχνίδια για ολοκλήρωση",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Κατάλογος",

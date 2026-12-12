@@ -55,7 +55,11 @@
     "start_typing": "Starting typing to search...",
     "hot": "Hot now",
     "weekly": "📅 Top games of the week",
-    "achievements": "🏆 Games to beat"
+    "achievements": "🏆 Games to beat",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "카탈로그",

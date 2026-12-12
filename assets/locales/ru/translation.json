@@ -73,7 +73,11 @@
     "start_typing": "Начните вводить текст...",
     "hot": "Сейчас популярно",
     "weekly": "📅 Лучшие игры недели",
-    "achievements": "🏆 Игры с достижениями"
+    "achievements": "🏆 Игры с достижениями",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "leaderboards": "Рейтинги",

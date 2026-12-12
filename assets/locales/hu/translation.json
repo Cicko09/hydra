@@ -59,7 +59,11 @@
     "start_typing": "Kereséshez gépelj...",
     "hot": "Most felkapott",
     "weekly": "📅 Heti kiemeltek",
-    "achievements": "🏆 Achievement támogatott"
+    "achievements": "🏆 Achievement támogatott",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalógus",

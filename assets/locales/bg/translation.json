@@ -59,7 +59,11 @@
     "start_typing": "Започнете да пишете за търсене...",
     "hot": "Горещи сега",
     "weekly": "📅 Топ игри на седмицата",
-    "achievements": "🏆 Игри които да победите"
+    "achievements": "🏆 Игри които да победите",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Каталог",

@@ -155,9 +155,22 @@ fn route(
     match (method, path) {
         (&Method::Post, "/catalogue/search") => catalogue_search(catalogue, body),
         // The Home rails: a plain array, `take`/`skip` in the query.
-        (&Method::Get, "/catalogue/hot") => {
+        (&Method::Get, "/catalogue/all") | (&Method::Get, "/catalogue/hot") => {
             let (take, skip) = take_skip(query);
             let indices: Vec<usize> = (skip..catalogue.games.len()).take(take).collect();
+            Value::Array(catalogue.edges(&indices)).to_string()
+        }
+        // The port\'s home shelf: "new" and "updated" come from the feed's own
+        // change log; with no log yet (a first sync) they show the catalogue.
+        (&Method::Get, "/catalogue/new") | (&Method::Get, "/catalogue/updated") => {
+            let kind = path.trim_start_matches("/catalogue/");
+            let (take, skip) = take_skip(query);
+            let mut indices: Vec<usize> = changed_games(catalogue, kind);
+            indices = if indices.is_empty() {
+                (skip..catalogue.games.len()).take(take).collect()
+            } else {
+                indices.into_iter().skip(skip).take(take).collect()
+            };
             Value::Array(catalogue.edges(&indices)).to_string()
         }
         (&Method::Get, "/catalogue/weekly") | (&Method::Get, "/catalogue/achievements") => {
@@ -210,6 +223,49 @@ fn catalogue_search(catalogue: &mut Catalogue, body: &str) -> String {
     let page: Vec<usize> = matches.into_iter().skip(skip).take(take).collect();
 
     json!({ "count": count, "edges": catalogue.edges(&page) }).to_string()
+}
+
+/// Games the feed's change log lists for `kind` ("new" or "updated"), newest
+/// first, as indices into the catalogue.
+fn changed_games(catalogue: &Catalogue, kind: &str) -> Vec<usize> {
+    let Ok(log) = std::fs::read_to_string(catalogue.dir.join("feed-changes.log")) else {
+        return Vec::new();
+    };
+    let key = |title: &str| {
+        title
+            .to_lowercase()
+            .chars()
+            .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+            .collect::<String>()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let by_title: HashMap<String, usize> = catalogue
+        .games
+        .iter()
+        .enumerate()
+        .map(|(index, game)| (key(&game.title), index))
+        .collect();
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for line in log.lines().rev() {
+        let Ok(entry) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        if entry.get("kind").and_then(Value::as_str) != Some(kind) {
+            continue;
+        }
+        let Some(title) = entry.get("title").and_then(Value::as_str) else {
+            continue;
+        };
+        if let Some(index) = by_title.get(&key(title)).copied()
+            && seen.insert(index)
+        {
+            out.push(index);
+        }
+    }
+    out
 }
 
 fn game_details(catalogue: &Catalogue, id: &str) -> String {

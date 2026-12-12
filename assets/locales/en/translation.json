@@ -77,7 +77,11 @@
     "weekly": "📅 Top games of the week",
     "achievements": "🏆 Games to beat",
     "see_all_in_catalogue": "See all in Catalogue",
-    "view_game": "View game"
+    "view_game": "View game",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "leaderboards": "Leaderboards",

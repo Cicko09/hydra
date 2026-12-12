@@ -63,7 +63,11 @@
     "start_typing": "ابدأ بالكتابة للبحث...",
     "hot": "الأكثر شهرة الآن",
     "weekly": "📅 أفضل ألعاب الأسبوع",
-    "achievements": "🏆 ألعاب يجب إكمالها"
+    "achievements": "🏆 ألعاب يجب إكمالها",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "الفهرس",

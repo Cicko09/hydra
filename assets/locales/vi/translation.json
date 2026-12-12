@@ -68,7 +68,11 @@
     "start_typing": "Nhập để bắt đầu tìm kiếm...",
     "hot": "Đang hot",
     "weekly": "📅 Game hàng đầu trong tuần",
-    "achievements": "🏆 Game đáng chinh phục"
+    "achievements": "🏆 Game đáng chinh phục",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Danh mục",

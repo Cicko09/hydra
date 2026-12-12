@@ -58,7 +58,11 @@
     "start_typing": "検索を入力してください...",
     "hot": "今人気",
     "weekly": "📅 今週のトップゲーム",
-    "achievements": "🏆 クリアすべきゲーム"
+    "achievements": "🏆 クリアすべきゲーム",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "カタログ",

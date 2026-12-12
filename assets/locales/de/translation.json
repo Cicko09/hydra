@@ -59,7 +59,11 @@
     "start_typing": "Tippe, um zu suchen...",
     "hot": "Jetzt beliebt",
     "weekly": "📅 Top-Spiele der Woche",
-    "achievements": "🏆 Spiele zum Meistern"
+    "achievements": "🏆 Spiele zum Meistern",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

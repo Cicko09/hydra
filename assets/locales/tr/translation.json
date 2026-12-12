@@ -59,7 +59,11 @@
     "start_typing": "Aramak için yazmaya başlayın...",
     "hot": "Şu anda Popüler",
     "weekly": "📅 Haftanın En İyi Oyunları",
-    "achievements": "🏆 Bitirilecek Oyunlar"
+    "achievements": "🏆 Bitirilecek Oyunlar",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

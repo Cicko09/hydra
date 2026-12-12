@@ -59,7 +59,11 @@
     "start_typing": "Begynn å skrive for å søke...",
     "hot": "Populært akkurat nå",
     "weekly": "📅 De mest populære spillene denne uken",
-    "achievements": "🏆 Games to beat"
+    "achievements": "🏆 Games to beat",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

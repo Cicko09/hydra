@@ -59,7 +59,11 @@
     "start_typing": "Alusta otsimiseks kirjutamist...",
     "hot": "Praegu kuum",
     "weekly": "📅 Nädala top mängud",
-    "achievements": "🏆 Mängud, mida läbida"
+    "achievements": "🏆 Mängud, mida läbida",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Kataloog",

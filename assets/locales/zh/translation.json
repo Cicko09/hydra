@@ -58,7 +58,11 @@
     "start_typing": "键入以开始搜素...",
     "hot": "当下热门",
     "weekly": "📅本周热门游戏",
-    "achievements": "🏆尝试击败"
+    "achievements": "🏆尝试击败",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "游戏目录",

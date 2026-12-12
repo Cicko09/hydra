@@ -121,7 +121,8 @@ pub fn next_random_game(
     });
 }
 
-const CATEGORIES: [&str; 3] = ["hot", "weekly", "achievements"];
+// The port's home shelf: our three filters over the feed catalogue.
+const CATEGORIES: [&str; 3] = ["all", "new", "updated"];
 
 /// A `grid-auto-flow: column` card row's card width when the theme's
 /// .game-card has no px min-width or width.
@@ -516,7 +517,7 @@ impl HomePage {
                 } else {
                     crate::custom_theme::slot::HOME_CATEGORY
                 });
-            if category == "hot" {
+            if category == "all" {
                 // the flame: static, animated while hovered (30px at -5, -10)
                 let flame = if hot_hovered {
                     gifs::get("flame-animated", 30.)
@@ -535,7 +536,7 @@ impl HomePage {
                         cx.notify();
                     }
                 }));
-            if category == "hot" {
+            if category == "all" {
                 el.on_hover(cx.listener(|page: &mut HomePage, hovered: &bool, _, cx| {
                     page.hot_hovered = *hovered;
                     cx.notify();
@@ -545,16 +546,7 @@ impl HomePage {
                 el.into_any_element()
             }
         });
-        let stars = gifs::get("stars-animated", 70.);
-        // section.home__header > button.button--outline
-        let surprise = button("home-surprise", ButtonTheme::Outline)
-            .theme_slot(crate::custom_theme::slot::HOME_SURPRISE)
-            .disabled(!self.random_ready)
-            .child(icon_wrapper().children(
-                stars.map(|s| img(s).absolute().left(px(-27.)).top(px(-28.)).size(px(70.))),
-            ))
-            .label(tr("home.surprise_me"))
-            .on_click(cx.listener(|page: &mut HomePage, _, _, cx| page.surprise(cx)));
+
         // the page's padding around section.home__header, which a theme may
         // turn into a floating bar (a negative margin over the hero)
         let slot = crate::custom_theme::slot::HOME_HEADER;
@@ -595,7 +587,6 @@ impl HomePage {
                     })
                     .children(categories)
             })
-            .child(surprise)
             .into_any_element()
     }
 
@@ -639,7 +630,7 @@ impl HomePage {
                     .map(|d| {
                         crate::custom_theme::apply::text(d, crate::custom_theme::slot::HOME_TITLE)
                     })
-                    .child(tr(&format!("home.{}", self.category))),
+                    .child(tr("home.title")),
             )
             .into_any_element()
     }

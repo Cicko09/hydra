@@ -59,7 +59,11 @@
     "start_typing": "Inizia a digitare per cercare…",
     "hot": "Di tendenza",
     "weekly": "📅 Migliori giochi della settimana",
-    "achievements": "🏆 Giochi da completare"
+    "achievements": "🏆 Giochi da completare",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Catalogo",

@@ -61,7 +61,11 @@
     "start_typing": "Začnite tipkati za iskanje...",
     "hot": "Trenutno vroče",
     "weekly": "📅 Najboljše igre tedna",
-    "achievements": "🏆 Igre za premagati"
+    "achievements": "🏆 Igre za premagati",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

@@ -61,7 +61,11 @@
     "start_typing": "Začni psát pro vyhledávání...",
     "hot": "Teď populární",
     "weekly": "📅 Nejlepší hry týdne",
-    "achievements": "🏆 Hry k překonání"
+    "achievements": "🏆 Hry k překonání",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalog",

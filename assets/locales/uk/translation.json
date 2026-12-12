@@ -61,7 +61,11 @@
     "start_typing": "Почніть набирати текст для пошуку...",
     "hot": "Гарячі новинки",
     "weekly": "📅 Найкращі ігри цього тижня",
-    "achievements": "🏆 Ігри на проходження"
+    "achievements": "🏆 Ігри на проходження",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Каталог",

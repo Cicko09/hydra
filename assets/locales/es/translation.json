@@ -71,7 +71,11 @@
     "start_typing": "Empezá a escribir para buscar...",
     "hot": "Tendencias",
     "weekly": "📅 Mejores juegos de la semana",
-    "achievements": "🏆 Juegos para platinar"
+    "achievements": "🏆 Juegos para platinar",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "leaderboards": "Clasificaciones",

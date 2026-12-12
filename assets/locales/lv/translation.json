@@ -60,7 +60,11 @@
     "start_typing": "Sākt rakstīt...",
     "hot": "Šobrīd populārs",
     "weekly": "📅 Nedēļas labākās spēles",
-    "achievements": "🏆 Spēles ar sasniegumiem"
+    "achievements": "🏆 Spēles ar sasniegumiem",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Katalogs",

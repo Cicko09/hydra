@@ -69,7 +69,11 @@
     "achievements": "🏆 Para completar",
     "surprise_me": "Surpreende-me",
     "no_results": "Nenhum resultado encontrado",
-    "start_typing": "Começa a escrever para pesquisar…"
+    "start_typing": "Começa a escrever para pesquisar…",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Catálogo",

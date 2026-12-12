@@ -69,7 +69,11 @@
     "start_typing": "Commencez à taper pour rechercher...",
     "hot": "Tendance",
     "weekly": "📅 Meilleurs jeux de la semaine",
-    "achievements": "🏆 Jeux à terminer"
+    "achievements": "🏆 Jeux à terminer",
+    "all": "All",
+    "new": "New games",
+    "updated": "Updated",
+    "title": "New in your sources"
   },
   "sidebar": {
     "catalogue": "Catalogue",
