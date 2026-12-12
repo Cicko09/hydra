@@ -10,4 +10,5 @@ publish.workspace = true
 hydra-steam-lua = { path = "../hydra-steam-lua" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+reqwest.workspace = true
 zip = { version = "9", default-features = false, features = ["deflate"] }

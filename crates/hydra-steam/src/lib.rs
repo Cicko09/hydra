@@ -7,6 +7,7 @@
 //! OpenSteamTool proxy DLLs in the Steam root. Writes are atomic and the old
 //! file is kept as `.bak`, because a hand-edited or pinned lua is worth keeping.
 
+pub mod collections;
 pub mod unlocker;
 
 use std::fs;
@@ -247,6 +248,54 @@ pub fn unlocker_status_in(paths: &SteamPaths, home: &Path) -> UnlockerStatus {
         name: installed.then_some("SLSsteam"),
         checks,
         pattern_ready: install.join("config.yaml").is_file(),
+    }
+}
+
+/// Stops Steam (`-shutdown`), waits for it to be gone, then starts it again.
+/// On Linux the unlocker's wrapper is the launcher when it is installed.
+pub fn restart_steam(paths: &SteamPaths) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        let exe = paths.steam_exe();
+        if !exe.is_file() {
+            return Err("steam.exe not found".into());
+        }
+        let _ = std::process::Command::new(&exe).arg("-shutdown").status();
+        wait_for_steam_to_stop();
+        std::process::Command::new(&exe)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        let home = std::env::var("HOME").unwrap_or_default();
+        let wrapper = Path::new(&home).join(".local/share/SLSsteam/path/steam");
+        let shim = Path::new(&home).join(".local/bin/steam");
+        let launcher = if wrapper.is_file() {
+            wrapper
+        } else if shim.is_file() {
+            shim
+        } else {
+            PathBuf::from("steam")
+        };
+        let _ = std::process::Command::new(&launcher)
+            .arg("-shutdown")
+            .status();
+        wait_for_steam_to_stop();
+        std::process::Command::new(&launcher)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+}
+
+fn wait_for_steam_to_stop() {
+    for _ in 0..20 {
+        if !collections::steam_running() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
     }
 }
 

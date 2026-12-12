@@ -82,6 +82,46 @@ pub fn install_from_zip(zip_bytes: &[u8], steam_root: &Path) -> Result<Installed
     })
 }
 
+/// Downloads the latest release zip and installs it. The API needs no token;
+/// only the `-Release` asset is used when both are published.
+pub fn install_from_release(steam_root: &Path) -> Result<Installed, String> {
+    let http = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(300))
+        .user_agent("hydra-steam")
+        .build()
+        .map_err(|e| e.to_string())?;
+    let release: serde_json::Value = http
+        .get(RELEASE_API)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .map_err(|e| format!("release: {e}"))?
+        .json()
+        .map_err(|e| format!("release: {e}"))?;
+    let assets = release
+        .get("assets")
+        .and_then(serde_json::Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let names: Vec<String> = assets
+        .iter()
+        .filter_map(|asset| asset.get("name")?.as_str().map(str::to_string))
+        .collect();
+    let chosen = release_zip(&names).ok_or("no release zip published")?;
+    let url = assets
+        .iter()
+        .find(|asset| asset.get("name").and_then(serde_json::Value::as_str) == Some(chosen))
+        .and_then(|asset| asset.get("browser_download_url"))
+        .and_then(serde_json::Value::as_str)
+        .ok_or("release asset has no download URL")?;
+    let bytes = http
+        .get(url)
+        .send()
+        .map_err(|e| format!("release zip: {e}"))?
+        .bytes()
+        .map_err(|e| format!("release zip: {e}"))?;
+    install_from_zip(&bytes, steam_root)
+}
+
 /// Moves the unlocker's files (and its generated `opensteamtool/` folder) out of
 /// the Steam root.
 pub fn remove_from_root(steam_root: &Path) -> Result<Option<PathBuf>, String> {
