@@ -173,6 +173,32 @@ fn route(
             };
             Value::Array(catalogue.edges(&indices)).to_string()
         }
+        // The hero: the newest feed game, with its Steam hero art and a line
+        // about where it comes from (the home page's own hero card).
+        (&Method::Get, "/catalogue/featured") => {
+            let Some(game) = catalogue.games.first() else {
+                return "[]".to_string();
+            };
+            let id = object_id(&game.key);
+            let appid = catalogue.appids.appid(&game.title);
+            let description = format!(
+                "{} — {} from {}",
+                game.title,
+                game.file_size().unwrap_or("size unknown"),
+                game.sources.join(" · ")
+            );
+            let item = json!({
+                "shop": "feed",
+                "objectId": id,
+                "title": game.title,
+                "description": description,
+                "uri": format!("/game/feed/{id}"),
+                "libraryHeroImageUrl": appid.map(hydra_feeds::artwork::hero_url),
+                "logoImageUrl": appid.map(hydra_feeds::artwork::logo_url),
+                "libraryImageUrl": appid.map(capsule_url),
+            });
+            json!([item]).to_string()
+        }
         (&Method::Get, "/catalogue/weekly") | (&Method::Get, "/catalogue/achievements") => {
             "[]".to_string()
         }

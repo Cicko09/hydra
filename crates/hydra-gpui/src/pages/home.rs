@@ -22,7 +22,7 @@ use crate::components::{ButtonTheme, ScrollArea, button};
 use crate::geom::{POSITION_CENTER, cover_fit_at, image_aspect, scaled};
 use crate::nav::{GameRoute, NavEvent, encode};
 use crate::pages::home_data;
-use crate::theme::{self, Tween, black, ease, hex};
+use crate::theme::{self, Tween, black, ease, hex, white};
 use crate::{gifs, shell, ui_thread};
 
 /// `GET /catalogue/featured?language=` (public): Big Picture's hero, with a
@@ -128,12 +128,24 @@ const CATEGORIES: [&str; 3] = ["all", "new", "updated"];
 /// .game-card has no px min-width or width.
 const DEFAULT_THEME_CARD_WIDTH: f32 = 300.0;
 
+/// The hero card: the newest feed game, its Steam hero art and where it comes
+/// from. The desktop fork's `Hero` component.
+#[derive(Clone)]
+struct Featured {
+    shop: String,
+    object_id: String,
+    title: String,
+    description: String,
+    image: Option<Arc<RenderImage>>,
+}
+
 pub struct HomePage {
     scroll: ScrollArea,
     category: &'static str,
     loading: bool,
     request: u64,
     cards: Vec<CatalogueCard>,
+    featured: Option<Featured>,
     /// The banner's poster, then its newest video frame over it.
     poster: Option<Arc<RenderImage>>,
     clip: Option<Arc<Clip>>,
@@ -156,6 +168,7 @@ impl HomePage {
             loading: true,
             request: 0,
             cards: Vec::new(),
+            featured: None,
             poster: RECAP_STILL.with(|s| s.borrow().clone()),
             clip: None,
             frame: None,
@@ -165,8 +178,8 @@ impl HomePage {
             started: Instant::now(),
             retired: Vec::new(),
         };
-        page.load_banner(window, cx);
-        page.load_catalogue("hot", window, cx);
+        page.load_featured(cx);
+        page.load_catalogue("all", window, cx);
         if !page.random_ready {
             Self::load_random(cx);
         }
@@ -229,7 +242,53 @@ impl HomePage {
         self.clip = Some(Arc::new(clip));
     }
 
-    /// `/catalogue/{category}?take=12&skip=0&downloadSourceIds[]=…`
+    /// `GET /catalogue/featured`: the newest feed game, then its hero art.
+    fn load_featured(&mut self, cx: &mut Context<Self>) {
+        let (api, _db) = (app::api(), app::db());
+        let weak = cx.entity().downgrade();
+        ui_thread::spawn(
+            "home-featured",
+            move || {
+                api.get(
+                    "/catalogue/featured",
+                    &[("take", "1".to_string())],
+                    Options::public(),
+                )
+                .ok()
+                .and_then(|value| value.as_array()?.first().cloned())
+            },
+            move |item, cx| {
+                let Some(item) = item else { return };
+                let text = |key: &str| item.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
+                let featured = Featured {
+                    shop: text("shop"),
+                    object_id: text("objectId"),
+                    title: text("title"),
+                    description: text("description"),
+                    image: None,
+                };
+                let hero_url = text("libraryHeroImageUrl");
+                let weak = weak.clone();
+                let _ = weak.update(cx, |page, cx| {
+                    page.featured = Some(featured);
+                    cx.notify();
+                });
+                if hero_url.is_empty() {
+                    return;
+                }
+                let image_weak = weak.clone();
+                crate::images::load_max_width(hero_url, 1400, move |image, cx| {
+                    let _ = image_weak.update(cx, |page, cx| {
+                        if let Some(featured) = &mut page.featured {
+                            featured.image = Some(image);
+                            cx.notify();
+                        }
+                    });
+                });
+            },
+        );
+    }
+
     fn load_catalogue(
         &mut self,
         category: &'static str,
@@ -362,143 +421,116 @@ impl HomePage {
         reduced: bool,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        if let Some(clip) = &self.clip
-            && let Some(frame) = clip.take_frame()
-            && let Some(old) = self
-                .frame
-                .replace(Arc::new(RenderImage::new(vec![image::Frame::new(frame)])))
-        {
-            self.retired.push(old);
-        }
         // reduced motion: no zoom on hover
-        let t = if reduced {
-            0.0
-        } else {
-            self.hero_hover.value(now)
-        };
-        let media = self.frame.clone().or_else(|| self.poster.clone());
-        let clip = self.clip.clone();
-        div()
+        let t = if reduced { 0.0 } else { self.hero_hover.value(now) };
+        let featured = self.featured.clone();
+        let route = featured.as_ref().map(|f| GameRoute {
+            shop: f.shop.clone(),
+            object_id: f.object_id.clone(),
+            title: f.title.clone(),
+        });
+        let title = featured.as_ref().map(|f| f.title.clone()).unwrap_or_default();
+        let description = featured
+            .as_ref()
+            .map(|f| f.description.clone())
+            .unwrap_or_default();
+        let media = featured.as_ref().and_then(|f| f.image.clone());
+
+        let mut card = div()
             .id("home-hero")
             .relative()
             .w_full()
-            // `max-height: 300px` (400px in a window at least 800px tall)
             .when(!fill, |d| {
-                d.max_h(px(if tall {
-                    HERO_TALL_MAX_HEIGHT
-                } else {
-                    HERO_MAX_HEIGHT
-                }))
+                d.max_h(px(if tall { 400. } else { 300. }))
             })
             .flex_none()
             .overflow_hidden()
-            .bg(black(1.0))
+            // the desktop fork gives the art-less hero a surface, not a hole
+            .bg(hex(0x212121))
             .shadow(vec![
                 BoxShadow::new(px(0.), px(0.), black(1.0)).blur_radius(px(15.)),
             ])
-            // button.hero
-            .map(|d| crate::custom_theme::apply::surface(d, crate::custom_theme::slot::HERO, 0.))
-            // the theme's side margins (a hero that bleeds past the page's
-            // padding: `margin: 0 -16px`); its width then stretches with them
-            .map(|mut d| {
-                if let Some(m) = crate::custom_theme::with_style(
-                    crate::custom_theme::slot::HERO,
-                    hydra_theme::State::Normal,
-                    |s| s.margin,
-                ) {
-                    let side = |m: Option<Option<hydra_theme::values::Length>>| match m {
-                        Some(Some(hydra_theme::values::Length::Px(v))) => Some(v),
-                        _ => None,
-                    };
-                    let (left, right) = (side(m[3]), side(m[1]));
-                    if left.is_some() || right.is_some() {
-                        let s = d.style();
-                        s.size.width = Some(gpui::Length::Auto);
-                        s.margin.left = left.map(|v| gpui::Length::Definite(px(v).into()));
-                        s.margin.right = right.map(|v| gpui::Length::Definite(px(v).into()));
-                    }
-                }
-                d
-            })
-            // the theme's height (`clamp(420px, 60vh, 640px)`)
-            .map(|d| {
-                crate::custom_theme::apply::boxed(
-                    d,
-                    crate::custom_theme::slot::HERO,
-                    crate::custom_theme::apply::BoxProps {
-                        width: false,
-                        ..crate::custom_theme::apply::BoxProps::SIZE
-                    },
-                )
-            })
-            .when(fill, fill_rest)
-            .cursor_pointer()
+            .when(!fill, |d| d.h(px(if tall { 400. } else { 300. })))
             .when(!reduced, |d| {
                 d.on_hover(cx.listener(|page: &mut HomePage, hovered: &bool, _, cx| {
                     page.hero_hover
                         .set(if *hovered { 1.0 } else { 0.0 }, Instant::now());
                     cx.notify();
                 }))
-            })
-            .on_click(|_, _, _| crate::services::checkout::open_external(RECAP_URL))
-            // `aspect-ratio: 3840 / 1240`: the height follows the width, up
-            // to the max-height (on the box itself, Taffy narrows the width
-            // to keep the ratio under the max-height instead)
-            .when(!fill, |d| {
-                d.child(div().w_full().aspect_ratio(RECAP_ASPECT))
-            })
-            // video.hero__media (a theme's opacity: `.hero video { opacity: 0 }`)
-            .child(
-                div()
+            });
+
+        if let Some(route) = route {
+            card = card.cursor_pointer().on_click(cx.listener(
+                move |_, _, _, cx| cx.emit(NavEvent::game(route.clone())),
+            ));
+        }
+
+        card.child(
+            div()
+                .absolute()
+                .inset_0()
+                .child(match media {
+                    Some(media) => canvas(
+                        |_, _, _| (),
+                        move |bounds, _, window, _| {
+                            // `object-fit: cover`, scaled 1.02 on hover
+                            let fit = cover_fit_at(
+                                scaled(bounds, 1.0 + HERO_HOVER_ZOOM * t),
+                                image_aspect(&media),
+                                POSITION_CENTER,
+                                RECAP_FOCUS_Y,
+                            );
+                            let _ = window.paint_image(
+                                bounds,
+                                fit,
+                                Default::default(),
+                                0.0,
+                                media.clone(),
+                                0,
+                                false,
+                            );
+                        },
+                    )
                     .absolute()
                     .inset_0()
-                    .opacity(crate::custom_theme::apply::shown(
-                        crate::custom_theme::slot::HERO_MEDIA,
-                    ))
-                    .child(
-                        canvas(
-                            |_, _, _| (),
-                            move |bounds, _, window, _| {
-                                // on screen (inside the page's viewport): it
-                                // plays; scrolled away, it waits
-                                if let Some(clip) = &clip
-                                    && window.content_mask().bounds.intersects(&bounds)
-                                {
-                                    clip.seen();
-                                }
-                                let Some(media) = media else { return };
-                                // `transform: scale(1.02)` on hover scales the
-                                // video's box about its middle; object-fit
-                                // covers that box
-                                let fit = cover_fit_at(
-                                    scaled(bounds, 1.0 + HERO_HOVER_ZOOM * t),
-                                    image_aspect(&media),
-                                    POSITION_CENTER,
-                                    RECAP_FOCUS_Y,
-                                );
-                                let _ = window.paint_image(
-                                    bounds,
-                                    fit,
-                                    Default::default(),
-                                    0.0,
-                                    media,
-                                    0,
-                                    false,
-                                );
-                            },
-                        )
-                        .absolute()
-                        .inset_0(),
-                    ),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .inset_0()
-                    .border_1()
-                    .border_color(theme::border()),
-            )
-            .into_any_element()
+                    .into_any_element(),
+                    None => div().into_any_element(),
+                }),
+        )
+        // the scrim the desktop fork's `.hero__backdrop` paints
+        .child(div().absolute().inset_0().bg(black(0.35)).into_any_element())
+        .child(
+            div()
+                .absolute()
+                .inset_0()
+                .flex()
+                .flex_col()
+                .justify_end()
+                .gap(px(8.))
+                .p(px(24.))
+                .child(
+                    div()
+                        .text_size(px(30.))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(white(0.95))
+                        .child(title),
+                )
+                .child(
+                    div()
+                        .max_w(px(700.))
+                        .text_size(px(14.))
+                        .text_color(white(0.7))
+                        .child(description),
+                ),
+        )
+        .child(
+            div()
+                .absolute()
+                .inset_0()
+                .border_1()
+                .border_color(theme::border()),
+        )
+        .into_any_element()
     }
 
     fn header(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {

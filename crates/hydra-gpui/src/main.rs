@@ -100,6 +100,9 @@ pub struct Args {
     pub locale: Option<String>,
     /// `--path /catalogue`: the route to open on.
     pub path: Option<String>,
+    /// `--window-at X,Y`: where the main window opens (testing on a chosen
+    /// monitor, where the compositor would otherwise centre it on the primary).
+    pub window_at: Option<(f32, f32)>,
     /// `--hidden`: start in the tray (auto-launch).
     pub hidden: bool,
     /// A `hydralauncher://` link the OS started the app with.
@@ -123,6 +126,7 @@ fn parse_args() -> Args {
         modal: false,
         locale: None,
         path: None,
+        window_at: None,
         hidden: false,
         link: None,
         big_picture: false,
@@ -150,6 +154,12 @@ fn parse_args() -> Args {
             "--modal" => args.modal = true,
             "--locale" => args.locale = it.next(),
             "--path" => args.path = it.next(),
+            "--window-at" => {
+                args.window_at = it.next().and_then(|s| {
+                    let (x, y) = s.split_once(',')?;
+                    Some((x.parse().ok()?, y.parse().ok()?))
+                })
+            }
             "--game" => args.game = it.next().and_then(|s| nav::GameRoute::parse(&s)),
             "--video-height" => {
                 args.video_height = it.next().and_then(|s| s.parse().ok()).unwrap_or(1080)
@@ -486,7 +496,18 @@ fn main() {
                 .as_ref()
                 .map(|d| d.bounds())
                 .unwrap_or_else(|| Bounds::new(point(px(0.), px(0.)), size(px(1920.), px(1080.))));
-            let window_bounds = match args.size {
+            let window_bounds = match (args.window_at, args.size) {
+                (Some((x, y)), _) => WindowBounds::Windowed(Bounds {
+                    origin: point(px(x), px(y)),
+                    size: size(px(1200.), px(860.)),
+                }),
+                (None, _) if false => unreachable!(),
+                (None, Some((w, h))) => WindowBounds::Windowed(Bounds::centered(
+                    display.as_ref().map(|d| d.id()),
+                    size(px(w), px(h)),
+                    cx,
+                )),
+                _ => match args.size {
                 Some((w, h)) => WindowBounds::Windowed(Bounds::centered(
                     display.as_ref().map(|d| d.id()),
                     size(px(w), px(h)),
@@ -503,6 +524,7 @@ fn main() {
                         cx,
                     ))
                 }),
+                },
             };
             // the tray, then --hidden (auto-launch) and cold-start "run"
             // links stay in the tray when there is one to come back from
