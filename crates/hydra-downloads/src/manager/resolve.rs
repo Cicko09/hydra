@@ -250,6 +250,8 @@ impl Manager {
                 hosters::assert_multipart_enabled(ctx).await?;
                 simple(hosters::filekeeper::download_url(&uri).await?)
             }
+            Downloader::MegaDb => simple(hosters::megadb::download_url(&uri).await?),
+            Downloader::Buzzheavier => simple(hosters::buzzheavier::download_url(&uri).await?),
             Downloader::ArchiveOrg => {
                 let (identifier, file) = repacks::parse_archive_org_file_uri(&uri)
                     .ok_or_else(|| DlError::msg(key::ARCHIVE_ORG_INVALID_FILE_URL))?;
