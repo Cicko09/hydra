@@ -72,7 +72,9 @@ fn main() {
     eprintln!("[feeds] listening on http://{ADDRESS}");
 
     for mut request in server.incoming_requests() {
-        let path = request.url().split('?').next().unwrap_or("").to_string();
+        let url = request.url().to_string();
+        let path = url.split('?').next().unwrap_or("").to_string();
+        let query = parse_query(&url);
         let body = if request.method() == &Method::Post {
             read_body(&mut request)
         } else {
@@ -82,14 +84,58 @@ fn main() {
         let mut catalogue = state.lock().unwrap();
         catalogue.refresh();
 
-        let answer = route(&catalogue, request.method(), &path, &body);
+        let answer = route(&catalogue, request.method(), &path, &query, &body);
         let _ = request.respond(Response::from_string(answer).with_header(json_header()));
     }
 }
 
-fn route(catalogue: &Catalogue, method: &Method, path: &str, body: &str) -> String {
+fn parse_query(url: &str) -> HashMap<String, String> {
+    url.split_once('?')
+        .map(|(_, qs)| {
+            qs.split('&')
+                .filter_map(|pair| pair.split_once('='))
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn take_skip(query: &HashMap<String, String>) -> (usize, usize) {
+    let read = |key: &str, default: usize| {
+        query
+            .get(key)
+            .and_then(|v| v.parse::<usize>().ok())
+            .unwrap_or(default)
+    };
+    (read("take", DEFAULT_TAKE), read("skip", 0))
+}
+
+fn route(
+    catalogue: &Catalogue,
+    method: &Method,
+    path: &str,
+    query: &HashMap<String, String>,
+    body: &str,
+) -> String {
     match (method, path) {
         (&Method::Post, "/catalogue/search") => catalogue_search(catalogue, body),
+        // The Home rails: a plain array, `take`/`skip` in the query.
+        (&Method::Get, "/catalogue/hot") => {
+            let (take, skip) = take_skip(query);
+            Value::Array(
+                catalogue
+                    .games
+                    .iter()
+                    .skip(skip)
+                    .take(take)
+                    .map(edge)
+                    .collect(),
+            )
+            .to_string()
+        }
+        (&Method::Get, "/catalogue/weekly") | (&Method::Get, "/catalogue/achievements") => {
+            "[]".to_string()
+        }
         // Feed games have no Steam list (trending, top sellers, ...).
         (&Method::Get, p) if p.starts_with("/catalogue/steam/") => "[]".to_string(),
         (&Method::Get, "/catalogue/steam/genres") | (&Method::Get, "/catalogue/steam/tags") => {
