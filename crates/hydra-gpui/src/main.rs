@@ -177,6 +177,43 @@ fn parse_args() -> Args {
     args
 }
 
+/// When the app is built against the local feeds stand-in
+/// (`MAIN_VITE_API_URL=http://127.0.0.1:8918`), start it: the catalogue has no
+/// data without it, and the URL is baked into hydra-core at compile time.
+fn start_feeds_sidecar() {
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+
+    let url = hydra_core::config::api_url();
+    let Some(rest) = url.strip_prefix("http://127.0.0.1:") else {
+        return;
+    };
+    let Some(port) = rest
+        .split(['/', '?'])
+        .next()
+        .and_then(|port| port.parse::<u16>().ok())
+    else {
+        return;
+    };
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    if TcpStream::connect_timeout(&address, Duration::from_millis(200)).is_ok() {
+        return;
+    }
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let Some(sidecar) = exe.parent().map(|dir| dir.join("hydra-feeds-server")) else {
+        return;
+    };
+    if !sidecar.exists() {
+        return;
+    }
+    let _ = std::process::Command::new(sidecar)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn();
+}
+
 /// Attach to the parent console so `eprintln!` shows when started from a
 /// terminal (release builds use the GUI subsystem).
 #[cfg(windows)]
@@ -469,6 +506,7 @@ fn main() {
             };
             // the tray, then --hidden (auto-launch) and cold-start "run"
             // links stay in the tray when there is one to come back from
+            start_feeds_sidecar();
             services::tray::init();
             let start_hidden = services::tray::available()
                 && (args.hidden
