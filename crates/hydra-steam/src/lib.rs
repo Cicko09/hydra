@@ -251,6 +251,115 @@ pub fn unlocker_status_in(paths: &SteamPaths, home: &Path) -> UnlockerStatus {
     }
 }
 
+/// A folder name under `steamapps/common` that the filesystem accepts.
+pub fn install_dir_for(title: &str, app_id: u64) -> String {
+    let cleaned: String = title
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => ' ',
+            c => c,
+        })
+        .collect();
+    let cleaned = cleaned.trim().trim_end_matches('.').trim().to_string();
+    if cleaned.is_empty() {
+        app_id.to_string()
+    } else {
+        cleaned
+    }
+}
+
+fn depot_key(hex: &str) -> Result<[u8; 32], String> {
+    if hex.len() != 64 {
+        return Err("depot key must be 32 bytes".into());
+    }
+    let mut key = [0u8; 32];
+    for (index, byte) in key.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&hex[index * 2..index * 2 + 2], 16)
+            .map_err(|_| "depot key is not hex".to_string())?;
+    }
+    Ok(key)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstallReport {
+    pub app_id: u64,
+    pub depots: usize,
+    pub files: usize,
+    pub bytes: u64,
+    pub appmanifest: PathBuf,
+    pub install_dir: PathBuf,
+}
+
+/// Installs every depot a lua declares (a key and a pinned build are both
+/// required): manifest from the depotcache/mirrors, chunks from the CDN cached
+/// and verified, files assembled, then the `appmanifest_<appid>.acf` that makes
+/// Steam see the folder as installed.
+pub async fn install_from_lua(
+    steam_root: &Path,
+    app_id: u64,
+    title: &str,
+    lua: &str,
+) -> Result<InstallReport, String> {
+    use hydra_steam_depot::{appmanifest, depot, install, manifest};
+
+    let depots = hydra_steam_lua::depots_for_app(lua);
+    if depots.is_empty() {
+        return Err("this lua has no depot with both a key and a pinned build".into());
+    }
+    let chunk_dir = steam_root.join("depot-chunks").join(app_id.to_string());
+    let install_dir = install_dir_for(title, app_id);
+    let out = steam_root.join("steamapps").join("common").join(&install_dir);
+
+    let mut files = 0usize;
+    let mut bytes = 0u64;
+    let mut entries = Vec::new();
+    for entry in &depots {
+        let key = depot_key(&entry.key)?;
+        let raw = install::manifest_bytes(steam_root, entry.depot_id, &entry.manifest_id).await?;
+        let parsed = manifest::parse(&raw, Some(&key))?;
+        for chunk in parsed.files.iter().flat_map(|file| file.chunks.iter()) {
+            let sha: String = chunk.sha.iter().map(|byte| format!("{byte:02x}")).collect();
+            depot::ensure_chunk(
+                &chunk_dir,
+                &depot::CDN_FALLBACKS,
+                entry.depot_id,
+                &sha,
+                &key,
+            )
+            .await?;
+        }
+        bytes += install::assemble(&parsed, &chunk_dir, &out)?;
+        files += parsed.files.len();
+        entries.push(appmanifest::DepotEntry {
+            depot_id: entry.depot_id,
+            manifest_id: entry.manifest_id.clone(),
+            size: parsed.files.iter().map(|file| file.size).sum(),
+        });
+    }
+
+    let appmanifest_path = appmanifest::write(
+        &steam_root.join("steamapps"),
+        &appmanifest::AppManifest {
+            app_id,
+            name: title.to_string(),
+            install_dir: install_dir.clone(),
+            depots: entries,
+            size_on_disk: bytes,
+            build_id: None,
+            last_updated: None,
+        },
+    )?;
+
+    Ok(InstallReport {
+        app_id,
+        depots: depots.len(),
+        files,
+        bytes,
+        appmanifest: appmanifest_path,
+        install_dir: out,
+    })
+}
+
 /// Stops Steam (`-shutdown`), waits for it to be gone, then starts it again.
 /// On Linux the unlocker's wrapper is the launcher when it is installed.
 pub fn restart_steam(paths: &SteamPaths) -> Result<(), String> {
@@ -367,6 +476,21 @@ mod tests {
         assert!(installed.installed);
         assert_eq!(installed.name, Some("SLSsteam"));
         assert!(!installed.checks[1].ok); // the wrapper is still missing
+    }
+
+    #[test]
+    fn install_directories_are_safe_folder_names() {
+        assert_eq!(install_dir_for("Cyberpunk 2077", 1), "Cyberpunk 2077");
+        assert_eq!(install_dir_for("a/b:c*d?", 1), "a b c d");
+        assert_eq!(install_dir_for("trailing...", 1), "trailing");
+        assert_eq!(install_dir_for("   ", 42), "42");
+    }
+
+    #[test]
+    fn depot_keys_are_32_bytes_of_hex() {
+        assert!(depot_key(&"ab".repeat(32)).is_ok());
+        assert!(depot_key("abc").is_err());
+        assert!(depot_key(&"zz".repeat(32)).is_err());
     }
 
     #[test]

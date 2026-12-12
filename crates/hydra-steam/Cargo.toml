@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 hydra-steam-lua = { path = "../hydra-steam-lua" }
+hydra-steam-depot = { path = "../hydra-steam-depot" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 reqwest.workspace = true

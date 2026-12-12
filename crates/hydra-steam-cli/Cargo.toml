@@ -1,0 +1,12 @@
+[package]
+name = "hydra-steam-cli"
+description = "Install luas, list them, check the unlocker and install depots from the terminal"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+hydra-steam = { path = "../hydra-steam" }
+hydra-steam-lua = { path = "../hydra-steam-lua" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
