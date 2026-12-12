@@ -153,7 +153,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Deine benutzerdefinierten Grafiken werden nicht mit deinem Konto synchronisiert.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Spiele suchen",
@@ -1359,5 +1360,9 @@
     "comment_failed": "Dein Kommentar konnte nicht gesendet werden. Versuch es noch einmal.",
     "load_failed": "Die Kommentare konnten nicht geladen werden.",
     "try_again": "Erneut versuchen"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

@@ -149,7 +149,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "사용자 지정 아트워크는 계정과 동기화되지 않습니다.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "게임 검색하기",
@@ -1337,5 +1338,9 @@
     "comment_failed": "댓글을 게시하지 못했습니다. 다시 시도하세요.",
     "load_failed": "댓글을 불러오지 못했습니다.",
     "try_again": "다시 시도"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

@@ -187,7 +187,8 @@
     "steamgriddb_artwork_reset": "Đã đặt lại hình ảnh về mặc định",
     "classics_hero_layout_warning": "Để hiển thị logo và ảnh bìa, hãy bật bố cục logo + ảnh bìa ở trang game cổ điển.",
     "classics_hero_layout_open_settings": "Mở cài đặt",
-    "custom_assets_not_sync": "Hình ảnh tùy chỉnh của bạn sẽ không được đồng bộ với tài khoản."
+    "custom_assets_not_sync": "Hình ảnh tùy chỉnh của bạn sẽ không được đồng bộ với tài khoản.",
+    "steam": "Steam"
   },
   "header": {
     "minimize": "Thu nhỏ",
@@ -1956,5 +1957,9 @@
     "comment_failed": "Không thể đăng bình luận. Hãy thử lại.",
     "load_failed": "Không thể tải bình luận.",
     "try_again": "Thử lại"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

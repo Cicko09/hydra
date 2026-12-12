@@ -153,7 +153,8 @@
     "decky_plugin_installation_error": "Decky plugin telepítése hibával járt el: {{error}}",
     "custom_assets_not_sync": "Az egyéni grafikáid nem lesznek szinkronizálva a fiókoddal.",
     "confirm": "Megerősít",
-    "cancel": "Mégse"
+    "cancel": "Mégse",
+    "steam": "Steam"
   },
   "header": {
     "search": "Keresés",
@@ -1386,5 +1387,9 @@
     "comment_failed": "Nem sikerült elküldeni a hozzászólást. Próbáld újra.",
     "load_failed": "Nem sikerült betölteni a hozzászólásokat.",
     "try_again": "Próbáld újra"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

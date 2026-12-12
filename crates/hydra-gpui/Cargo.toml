@@ -41,6 +41,7 @@ pulldown-cmark = { version = "0.13", default-features = false, features = ["html
 # parsing the recompilation README's HTML to sanitize it
 tl = "0.7"
 hydra-launch = { path = "../hydra-launch" }
+hydra-steam = { path = "../hydra-steam" }
 hydra-emulators = { path = "../hydra-emulators" }
 hydra-cloud-save = { path = "../hydra-cloud-save" }
 hydra-save-stats = { path = "../hydra-save-stats" }

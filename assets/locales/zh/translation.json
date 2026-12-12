@@ -152,7 +152,8 @@
     "failed_create_collection": "Failed to create collection",
     "collection_limit_reached": "Collection limit reached",
     "collection_name_already_in_use": "Collection name already in use",
-    "no_collections_yet": "No collections yet"
+    "no_collections_yet": "No collections yet",
+    "steam": "Steam"
   },
   "header": {
     "search": "搜索游戏",
@@ -1347,5 +1348,9 @@
     "comment_failed": "无法发表评论，请重试。",
     "load_failed": "无法加载评论。",
     "try_again": "重试"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

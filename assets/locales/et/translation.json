@@ -153,7 +153,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Sinu kohandatud kujundusi ei sünkroonita sinu kontoga.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Otsi mänge",
@@ -1350,5 +1351,9 @@
     "comment_failed": "Kommentaari avaldamine ebaõnnestus. Proovi uuesti.",
     "load_failed": "Kommentaaride laadimine ebaõnnestus.",
     "try_again": "Proovi uuesti"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

@@ -151,7 +151,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Ilustrațiile tale personalizate nu vor fi sincronizate cu contul tău.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Caută jocuri",
@@ -1354,5 +1355,9 @@
     "comment_failed": "Comentariul nu a putut fi publicat. Încearcă din nou.",
     "load_failed": "Comentariile nu au putut fi încărcate.",
     "try_again": "Încearcă din nou"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

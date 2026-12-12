@@ -4129,6 +4129,7 @@ dependencies = [
  "hydra-launch",
  "hydra-media",
  "hydra-save-stats",
+ "hydra-steam",
  "hydra-store",
  "hydra-theme",
  "hydra-torrent",

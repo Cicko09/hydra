@@ -1332,6 +1332,15 @@ impl Sidebar {
                 flash,
                 cx,
             ))
+            .child(entry(
+                "steam",
+                glyph_el("bi-steam", RouteName::Steam),
+                tr("sidebar.steam"),
+                "/steam",
+                RouteName::Steam,
+                0.0,
+                cx,
+            ))
             .when(self.leaderboards, |d| {
                 d.child(
                     entry(

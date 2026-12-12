@@ -152,7 +152,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Вашы карыстальніцкія выявы не будуць сінхранізаваны з вашым уліковым запісам.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Пошук",
@@ -1359,5 +1360,9 @@
     "comment_failed": "Не ўдалося апублікаваць каментарый. Паспрабуйце яшчэ раз.",
     "load_failed": "Не ўдалося загрузіць каментарыі.",
     "try_again": "Паспрабаваць яшчэ раз"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

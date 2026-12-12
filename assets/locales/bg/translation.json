@@ -154,7 +154,8 @@
     "decky_plugin_installation_error": "Грешка при инсталиране на Decky плъгина: {{error}}",
     "custom_assets_not_sync": "Персонализираните ви изображения няма да бъдат синхронизирани с акаунта ви.",
     "confirm": "Потвърди",
-    "cancel": "Отказ"
+    "cancel": "Отказ",
+    "steam": "Steam"
   },
   "header": {
     "minimize": "Минимизирай",
@@ -1845,5 +1846,9 @@
     "comment_failed": "Коментарът не можа да бъде публикуван. Опитайте отново.",
     "load_failed": "Коментарите не можаха да бъдат заредени.",
     "try_again": "Опитай отново"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

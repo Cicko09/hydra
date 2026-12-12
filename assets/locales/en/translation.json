@@ -215,7 +215,8 @@
     "steamgriddb_artwork_reset": "Artwork reset to default",
     "classics_hero_layout_warning": "To display the logo and hero, enable the logo + hero layout on the classic game page.",
     "classics_hero_layout_open_settings": "Open settings",
-    "custom_assets_not_sync": "Your custom artwork will not be synced with your account."
+    "custom_assets_not_sync": "Your custom artwork will not be synced with your account.",
+    "steam": "Steam"
   },
   "header": {
     "update_restart_short": "Restart",
@@ -4004,5 +4005,9 @@
     "comment_failed": "Couldn't post your comment. Try again.",
     "load_failed": "Couldn't load the comments.",
     "try_again": "Try again"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

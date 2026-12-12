@@ -1046,6 +1046,7 @@ pub fn route(route: crate::nav::RouteName) -> &'static str {
         RouteName::Notifications => "notifications",
         RouteName::Shop => "shop",
         RouteName::Leaderboards => "leaderboards",
+        RouteName::Steam => "steam",
     }
 }
 

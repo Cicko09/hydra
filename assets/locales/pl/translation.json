@@ -190,7 +190,8 @@
     "steamgriddb_artwork_reset": "Przywrócono domyślne grafiki",
     "classics_hero_layout_warning": "Aby wyświetlać logo i grafikę tła, włącz układ Logo + Hero na klasycznej stronie gry.",
     "classics_hero_layout_open_settings": "Otwórz ustawienia",
-    "custom_assets_not_sync": "Twoje niestandardowe grafiki nie zostaną zsynchronizowane z kontem."
+    "custom_assets_not_sync": "Twoje niestandardowe grafiki nie zostaną zsynchronizowane z kontem.",
+    "steam": "Steam"
   },
   "header": {
     "minimize": "Minimalizuj",
@@ -1998,5 +1999,9 @@
     "comment_failed": "Nie udało się opublikować komentarza. Spróbuj ponownie.",
     "load_failed": "Nie udało się wczytać komentarzy.",
     "try_again": "Spróbuj ponownie"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

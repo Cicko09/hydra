@@ -153,7 +153,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Maxsus rasmlaringiz hisobingiz bilan sinxronlanmaydi.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Qidirish",
@@ -1359,5 +1360,9 @@
     "comment_failed": "Izohni joylab boʻlmadi. Qayta urinib koʻring.",
     "load_failed": "Izohlarni yuklab boʻlmadi.",
     "try_again": "Qayta urinish"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

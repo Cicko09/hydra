@@ -153,7 +153,8 @@
     "failed_create_collection": "Failed to create collection",
     "collection_limit_reached": "Collection limit reached",
     "collection_name_already_in_use": "Collection name already in use",
-    "no_collections_yet": "No collections yet"
+    "no_collections_yet": "No collections yet",
+    "steam": "Steam"
   },
   "header": {
     "search": "Cerca giochi",
@@ -1561,5 +1562,9 @@
     "comment_failed": "Impossibile pubblicare il commento. Riprova.",
     "load_failed": "Impossibile caricare i commenti.",
     "try_again": "Riprova"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

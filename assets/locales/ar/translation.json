@@ -157,7 +157,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "لن تتم مزامنة رسوماتك المخصصة مع حسابك.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "بحث الألعاب",
@@ -1379,5 +1380,9 @@
     "comment_failed": "تعذّر نشر تعليقك. حاول مرة أخرى.",
     "load_failed": "تعذّر تحميل التعليقات.",
     "try_again": "حاول مرة أخرى"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

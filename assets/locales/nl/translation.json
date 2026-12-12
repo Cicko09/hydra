@@ -150,7 +150,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Je aangepaste illustraties worden niet gesynchroniseerd met je account.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Zoek spellen",
@@ -1350,5 +1351,9 @@
     "comment_failed": "Je reactie kon niet worden geplaatst. Probeer het opnieuw.",
     "load_failed": "De reacties konden niet worden geladen.",
     "try_again": "Opnieuw proberen"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

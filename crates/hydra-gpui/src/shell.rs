@@ -61,6 +61,7 @@ pub struct Shell {
     pending_catalogue_title: Option<String>,
     /// The speed history lives in the download slice for the session.
     downloads: Option<Entity<crate::pages::downloads::DownloadsPage>>,
+    steam: Option<Entity<crate::pages::steam::SteamPage>>,
     settings: Option<Entity<crate::pages::settings::SettingsPage>>,
     notifications: Option<Entity<crate::pages::notifications::NotificationsPage>>,
     shop: Option<Entity<crate::pages::shop::ShopPage>>,
@@ -537,6 +538,7 @@ impl Shell {
             catalogue: None,
             pending_catalogue_title: None,
             downloads: None,
+            steam: None,
             settings: None,
             notifications: None,
             shop: None,
@@ -770,6 +772,29 @@ impl Shell {
         // `/library?openScanModal=true` (the scan's notification)
         if route == RouteName::Library && location.param("openScanModal") == Some("true") {
             crate::library_modals::open_scan(cx);
+        }
+        if route == RouteName::Steam && self.steam.is_none() {
+            let page = cx.new(crate::pages::steam::SteamPage::new);
+            cx.subscribe_in(
+                &page,
+                window,
+                |this: &mut Shell, _, ev: &NavEvent, window, cx| {
+                    this.on_nav(ev.clone(), window, cx)
+                },
+            )
+            .detach();
+            self.steam = Some(page);
+        }
+        if route == RouteName::Steam && let Some(page) = &self.steam {
+            page.update(cx, |page, cx| {
+                page.reload();
+                cx.notify();
+            });
+        }
+        if route != RouteName::Steam
+            && let Some(page) = &self.steam
+        {
+            page.update(cx, |page, _| page.reload());
         }
         if route == RouteName::Downloads && self.downloads.is_none() {
             let page = cx.new(crate::pages::downloads::DownloadsPage::new);
@@ -1285,6 +1310,9 @@ impl Render for Shell {
             }
             (RouteName::Home, _) if self.home.is_some() => {
                 self.home.clone().unwrap().into_any_element()
+            }
+            (RouteName::Steam, _) if self.steam.is_some() => {
+                self.steam.clone().unwrap().into_any_element()
             }
             (route, _) => not_ported(route).into_any_element(),
         };

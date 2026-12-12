@@ -174,7 +174,8 @@
     "steamgriddb_artwork_reset": "Arte reposta para a predefinição",
     "classics_hero_layout_warning": "Para mostrar o logo e o hero, ative o esquema logo + hero na página de jogos clássicos.",
     "classics_hero_layout_open_settings": "Abrir definições",
-    "custom_assets_not_sync": "As tuas artes personalizadas não serão sincronizadas com a tua conta."
+    "custom_assets_not_sync": "As tuas artes personalizadas não serão sincronizadas com a tua conta.",
+    "steam": "Steam"
   },
   "header": {
     "minimize": "Minimizar",
@@ -1563,5 +1564,9 @@
     "comment_failed": "Não foi possível publicar o teu comentário. Tenta novamente.",
     "load_failed": "Não foi possível carregar os comentários.",
     "try_again": "Tentar novamente"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

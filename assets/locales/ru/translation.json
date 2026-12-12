@@ -201,7 +201,8 @@
     "steamgriddb_artwork_reset": "Оформление сброшено по умолчанию",
     "classics_hero_layout_warning": "Чтобы показать логотип и hero, включите макет «логотип + hero» на странице классической игры.",
     "classics_hero_layout_open_settings": "Открыть настройки",
-    "custom_assets_not_sync": "Ваши пользовательские изображения не будут синхронизированы с вашей учётной записью."
+    "custom_assets_not_sync": "Ваши пользовательские изображения не будут синхронизированы с вашей учётной записью.",
+    "steam": "Steam"
   },
   "header": {
     "leaderboards": "Рейтинги",
@@ -3385,5 +3386,9 @@
     "comment_failed": "Не удалось опубликовать комментарий. Попробуйте ещё раз.",
     "load_failed": "Не удалось загрузить комментарии.",
     "try_again": "Повторить"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

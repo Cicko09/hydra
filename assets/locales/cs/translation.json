@@ -155,7 +155,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Vaše vlastní obrázky nebudou synchronizovány s vaším účtem.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Vyhledat hry",
@@ -1371,5 +1372,9 @@
     "comment_failed": "Komentář se nepodařilo odeslat. Zkus to znovu.",
     "load_failed": "Komentáře se nepodařilo načíst.",
     "try_again": "Zkusit znovu"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

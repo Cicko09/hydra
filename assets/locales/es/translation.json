@@ -197,7 +197,8 @@
     "steamgriddb_artwork_reset": "Arte restablecido al valor predeterminado",
     "classics_hero_layout_warning": "Para mostrar el logo y el hero, activa el diseño de logo + hero en la página de juegos clásicos.",
     "classics_hero_layout_open_settings": "Abrir ajustes",
-    "custom_assets_not_sync": "Tus ilustraciones personalizadas no se sincronizarán con tu cuenta."
+    "custom_assets_not_sync": "Tus ilustraciones personalizadas no se sincronizarán con tu cuenta.",
+    "steam": "Steam"
   },
   "header": {
     "leaderboards": "Clasificaciones",
@@ -3282,5 +3283,9 @@
     "comment_failed": "No se pudo publicar tu comentario. Inténtalo de nuevo.",
     "load_failed": "No se pudieron cargar los comentarios.",
     "try_again": "Reintentar"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

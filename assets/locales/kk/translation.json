@@ -153,7 +153,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "Жеке суреттеріңіз есептік жазбаңызбен синхрондалмайды.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "Іздеу",
@@ -1349,5 +1350,9 @@
     "comment_failed": "Пікіріңізді жариялау мүмкін болмады. Қайталап көріңіз.",
     "load_failed": "Пікірлерді жүктеу мүмкін болмады.",
     "try_again": "Қайталау"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

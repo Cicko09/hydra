@@ -154,7 +154,8 @@
     "failed_create_collection": "Failed to create collection",
     "collection_limit_reached": "Collection limit reached",
     "collection_name_already_in_use": "Collection name already in use",
-    "no_collections_yet": "No collections yet"
+    "no_collections_yet": "No collections yet",
+    "steam": "Steam"
   },
   "header": {
     "search": "Meklēt",
@@ -1364,5 +1365,9 @@
     "comment_failed": "Neizdevās publicēt komentāru. Mēģini vēlreiz.",
     "load_failed": "Neizdevās ielādēt komentārus.",
     "try_again": "Mēģināt vēlreiz"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

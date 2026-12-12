@@ -150,7 +150,8 @@
     "decky_plugin_installation_error": "Error installing Decky plugin: {{error}}",
     "custom_assets_not_sync": "آثار هنری سفارشی شما با حسابتان همگام‌سازی نخواهند شد.",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "steam": "Steam"
   },
   "header": {
     "search": "جستجوی  بازی‌ها",
@@ -1349,5 +1350,9 @@
     "comment_failed": "ارسال نظر انجام نشد. دوباره تلاش کن.",
     "load_failed": "بارگیری نظرها انجام نشد.",
     "try_again": "تلاش دوباره"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

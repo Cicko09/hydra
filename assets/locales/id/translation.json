@@ -163,7 +163,8 @@
     "decky_plugin_installation_error": "Terjadi error saat menginstal Decky plugin: {{error}}",
     "custom_assets_not_sync": "Artwork kustom kamu tidak akan disinkronkan dengan akunmu.",
     "confirm": "Konfirmasi",
-    "cancel": "Batal"
+    "cancel": "Batal",
+    "steam": "Steam"
   },
   "header": {
     "minimize": "Minimalkan",
@@ -1891,5 +1892,9 @@
     "comment_failed": "Komentar gagal dikirim. Coba lagi.",
     "load_failed": "Komentar gagal dimuat.",
     "try_again": "Coba lagi"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

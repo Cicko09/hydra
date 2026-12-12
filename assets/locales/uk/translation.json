@@ -155,7 +155,8 @@
     "failed_create_collection": "Failed to create collection",
     "collection_limit_reached": "Collection limit reached",
     "collection_name_already_in_use": "Collection name already in use",
-    "no_collections_yet": "No collections yet"
+    "no_collections_yet": "No collections yet",
+    "steam": "Steam"
   },
   "header": {
     "search": "Пошук",
@@ -1373,5 +1374,9 @@
     "comment_failed": "Не вдалося опублікувати коментар. Спробуйте ще раз.",
     "load_failed": "Не вдалося завантажити коментарі.",
     "try_again": "Спробувати ще раз"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

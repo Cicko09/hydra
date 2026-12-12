@@ -153,7 +153,8 @@
     "failed_create_collection": "Failed to create collection",
     "collection_limit_reached": "Collection limit reached",
     "collection_name_already_in_use": "Collection name already in use",
-    "no_collections_yet": "No collections yet"
+    "no_collections_yet": "No collections yet",
+    "steam": "Steam"
   },
   "header": {
     "search": "Hae",
@@ -1359,5 +1360,9 @@
     "comment_failed": "Kommentin julkaiseminen epäonnistui. Yritä uudelleen.",
     "load_failed": "Kommenttien lataaminen epäonnistui.",
     "try_again": "Yritä uudelleen"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }

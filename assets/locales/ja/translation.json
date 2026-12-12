@@ -152,7 +152,8 @@
     "decky_plugin_installation_error": "Deckyプラグインのインストール中にエラーが発生しました: {{error}}",
     "custom_assets_not_sync": "カスタムアートワークはアカウントと同期されません。",
     "confirm": "確認",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "steam": "Steam"
   },
   "header": {
     "search": "ゲームを検索",
@@ -1374,5 +1375,9 @@
     "comment_failed": "コメントを投稿できませんでした。もう一度お試しください。",
     "load_failed": "コメントを読み込めませんでした。",
     "try_again": "再試行"
+  },
+  "steam_page": {
+    "no_steam": "Steam folder not found.",
+    "empty": "No luas installed yet."
   }
 }
