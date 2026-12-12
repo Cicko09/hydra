@@ -7,6 +7,8 @@
 //! OpenSteamTool proxy DLLs in the Steam root. Writes are atomic and the old
 //! file is kept as `.bak`, because a hand-edited or pinned lua is worth keeping.
 
+pub mod unlocker;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
